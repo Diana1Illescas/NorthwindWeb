@@ -1,0 +1,112 @@
+@model IEnumerable<NorthwindWeb.Models.Product>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+@* Indicadores: solo se muestran si el controlador los definió *@
+@if (ViewBag.TotalProducts != null || ViewBag.ConStockProducts != null || ViewBag.Promedio != null)
+{
+    <div>
+        @if (ViewBag.TotalProducts != null)
+        {
+            <p>Total de productos: @ViewBag.TotalProducts</p>
+        }
+        @if (ViewBag.ConStockProducts != null)
+        {
+            <p>Productos en stock: @ViewBag.ConStockProducts</p>
+        }
+        @if (ViewBag.Promedio != null)
+        {
+            <p>Precio promedio: @ViewBag.Promedio</p>
+        }
+    </div>
+}
+
+@* Lista de texto (por ejemplo, el Join de Products y Categories) *@
+@{
+    var listaJoin = ViewBag.ResultadoJoin as IEnumerable<string>;
+}
+@if (listaJoin != null && listaJoin.Any())
+{
+    <h5>Productos y categorías mediante Join</h5>
+    <ul class="list-group mb-4">
+        @foreach (var fila in listaJoin)
+        {
+            <li class="list-group-item">@fila</li>
+        }
+    </ul>
+}
+
+@* Reporte con varias columnas: ViewBag.Reporte y ViewBag.TituloReporte *@
+@{
+    var filasReporte = (ViewBag.Reporte as System.Collections.IEnumerable)?.Cast<object>().ToList();
+}
+@if (filasReporte != null && filasReporte.Count > 0)
+{
+    var columnas = filasReporte[0].GetType().GetProperties();
+    <h5 class="mt-3">@ViewBag.TituloReporte</h5>
+    <table class="table table-sm table-bordered table-striped mb-4">
+        <thead class="table-light">
+            <tr>
+                @foreach (var c in columnas)
+                {
+                    <th>@c.Name</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var fila in filasReporte)
+            {
+                <tr>
+                    @foreach (var c in columnas)
+                    {
+                        <td>@c.GetValue(fila)</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>@Html.DisplayNameFor(model => model.ProductName)</th>
+            <th>@Html.DisplayNameFor(model => model.QuantityPerUnit)</th>
+            <th>@Html.DisplayNameFor(model => model.UnitPrice)</th>
+            <th>@Html.DisplayNameFor(model => model.UnitsInStock)</th>
+            <th>@Html.DisplayNameFor(model => model.UnitsOnOrder)</th>
+            <th>@Html.DisplayNameFor(model => model.ReorderLevel)</th>
+            <th>@Html.DisplayNameFor(model => model.Discontinued)</th>
+            <th>@Html.DisplayNameFor(model => model.Category.CategoryName)</th>
+            <th>@Html.DisplayNameFor(model => model.Supplier.CompanyName)</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>@Html.DisplayFor(modelItem => item.ProductName)</td>
+            <td>@Html.DisplayFor(modelItem => item.QuantityPerUnit)</td>
+            <td>@Html.DisplayFor(modelItem => item.UnitPrice)</td>
+            <td>@Html.DisplayFor(modelItem => item.UnitsInStock)</td>
+            <td>@Html.DisplayFor(modelItem => item.UnitsOnOrder)</td>
+            <td>@Html.DisplayFor(modelItem => item.ReorderLevel)</td>
+            <td>@Html.DisplayFor(modelItem => item.Discontinued)</td>
+            <td>@Html.DisplayFor(modelItem => item.Category.CategoryName)</td>
+            <td>@Html.DisplayFor(modelItem => item.Supplier.CompanyName)</td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.ProductId">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.ProductId">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.ProductId">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
