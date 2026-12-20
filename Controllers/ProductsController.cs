@@ -177,6 +177,7 @@ return View(await productos.ToListAsync());
         
 
         // GET: Products/Create
+        [Authorize(Roles = "Administrador, Vendedor")]
         public IActionResult Create()
         {
             ViewData["CategoryId"] = new SelectList(_context.Categories, "CategoryId", "CategoryName");
@@ -187,6 +188,7 @@ return View(await productos.ToListAsync());
         // POST: Products/Create
         [HttpPost]
         [Authorize(Roles = "Administrador, Vendedor")] 
+        
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("ProductId,ProductName,SupplierId,CategoryId,QuantityPerUnit,UnitPrice,UnitsInStock,UnitsOnOrder,ReorderLevel,Discontinued")] Product product)
         {
@@ -298,4 +300,4 @@ return View(await productos.ToListAsync());
             return _context.Products.Any(e => e.ProductId == id);
         }
     }
-} 
+}
