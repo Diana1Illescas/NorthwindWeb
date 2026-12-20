@@ -45,6 +45,8 @@ builder.Services.AddAuthentication()
 
 // Add the email sender service
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
+builder.Services.AddSingleton<IEmailTemplateRenderer, EmailTemplateRenderer>();
+builder.Services.AddScoped<IOrderNotificationService, OrderNotificationService>();
 
 var app = builder.Build();
 

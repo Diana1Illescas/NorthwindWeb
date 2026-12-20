@@ -7,16 +7,19 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NorthwindWeb.Data;
 using NorthwindWeb.Models;
+using NorthwindWeb.Services;
 
 namespace NorthwindWeb.Controllers
 {
     public class OrdersController : Controller
     {
         private readonly NorthwindContext _context;
+        private readonly IOrderNotificationService _notifier;
 
-        public OrdersController(NorthwindContext context)
+        public OrdersController(NorthwindContext context, IOrderNotificationService notifier)
         {
             _context = context;
+            _notifier = notifier;
         }
 
         // GET: Orders
@@ -67,6 +70,14 @@ namespace NorthwindWeb.Controllers
             {
                 _context.Add(order);
                 await _context.SaveChangesAsync();
+
+                // La notificación se envía DESPUÉS de guardar el pedido.
+                // Si el envío falla, el pedido se conserva y solo se avisa al usuario.
+                var enviado = await _notifier.NotifyOrderCreatedAsync(order);
+                TempData[enviado ? "Success" : "Warning"] = enviado
+                    ? "Pedido registrado y notificación enviada."
+                    : "Pedido registrado, pero no se pudo enviar la notificación.";
+
                 return RedirectToAction(nameof(Index));
             }
             ViewData["CustomerId"] = new SelectList(_context.Customers, "CustomerId", "CustomerId", order.CustomerId);
